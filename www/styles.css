@@ -1,0 +1,369 @@
+:root {
+  --bg: #08111f;
+  --panel: rgba(12, 21, 38, 0.88);
+  --panel-2: rgba(18, 31, 54, 0.96);
+  --text: #edf3ff;
+  --muted: #a8b5cc;
+  --line: rgba(255, 255, 255, 0.1);
+  --accent: #79c7ff;
+  --accent-2: #8dffbf;
+  --danger: #ff8f8f;
+  --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(121, 199, 255, 0.2), transparent 28%),
+    radial-gradient(circle at top right, rgba(141, 255, 191, 0.12), transparent 22%),
+    var(--bg);
+  /* Fixed to the viewport, not to the page. Otherwise the gradient percentages are
+     measured against the body height, so a short view (a filtered Atlas) shrinks the
+     glow and the whole page reads as a different colour than a tall view. */
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--text);
+}
+img { max-width: 100%; display: block; }
+button { font: inherit; }
+
+.topbar, .shell, .footer {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  padding: 28px 0 18px;
+}
+.eyebrow { letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); font-size: 0.8rem; margin: 0 0 8px; }
+h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.8rem); line-height: 1.02; max-width: 10ch; }
+.lead { margin: 12px 0 0; max-width: 62ch; color: var(--muted); }
+.nav { display: flex; gap: 10px; flex-wrap: wrap; }
+.nav-btn, .primary, .secondary, #reset-progress {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.nav-btn:hover, .primary:hover, .secondary:hover, #reset-progress:hover { transform: translateY(-1px); }
+.nav-btn.active { background: rgba(121, 199, 255, 0.16); border-color: rgba(121, 199, 255, 0.45); }
+.primary { background: linear-gradient(135deg, rgba(121,199,255,0.95), rgba(141,255,191,0.88)); color: #06111f; font-weight: 700; border: none; }
+.secondary { background: rgba(255,255,255,0.05); }
+.shell { padding-bottom: 36px; }
+.view { display: none; animation: fade 0.25s ease; }
+.view.active { display: block; }
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.025));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 22px;
+  backdrop-filter: blur(16px);
+}
+.hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: stretch; }
+.hero h2, .section-head h2, .panel h3, .quiz-card h3 { margin-top: 0; }
+.hero p { color: var(--muted); line-height: 1.6; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.stat-grid, .progress-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stat, .progress-box > div { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.stat span, .progress-box span { display: block; font-size: 1.8rem; font-weight: 800; }
+.stat small, .progress-box small { color: var(--muted); }
+.grid.two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.checklist, .steps { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.8; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.badge { padding: 8px 12px; border-radius: 999px; background: rgba(121,199,255,0.12); border: 1px solid rgba(121,199,255,0.25); }
+.section-head { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin: 10px 0 16px; }
+.section-head p, .muted { color: var(--muted); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.03);
+  color: var(--text); padding: 10px 14px; cursor: pointer;
+}
+.filter-btn.active { background: rgba(141,255,191,0.14); border-color: rgba(141,255,191,0.32); }
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.sample-card { overflow: hidden; }
+.sample-image {
+  aspect-ratio: 4/3;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(121,199,255,0.18), rgba(141,255,191,0.08));
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: rgba(237,243,255,0.94);
+  margin-bottom: 14px;
+}
+.tag { display: inline-block; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+.quiz-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.quiz-card { display: grid; gap: 14px; }
+.quiz-topline { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.92rem; }
+.quiz-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.04);
+}
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.option {
+  border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--text); padding: 14px;
+  border-radius: 16px; cursor: pointer; text-align: left;
+}
+.option.selected { outline: 2px solid rgba(121, 199, 255, 0.55); }
+.option.correct { border-color: rgba(141,255,191,0.55); background: rgba(141,255,191,0.12); }
+.option.wrong { border-color: rgba(255,143,143,0.55); background: rgba(255,143,143,0.12); }
+.result { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); line-height: 1.6; }
+.result.good { border-color: rgba(141,255,191,0.3); }
+.result.bad { border-color: rgba(255,143,143,0.3); }
+.hidden { display: none !important; }
+.footer { padding: 18px 0 30px; color: var(--muted); text-align: center; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 960px) {
+  .topbar, .hero, .grid.two-up, .quiz-layout, .atlas-grid { grid-template-columns: 1fr; display: grid; }
+  .topbar { align-items: start; }
+  .section-head { flex-direction: column; align-items: start; }
+}
+@media (max-width: 680px) {
+  .options, .stat-grid { grid-template-columns: 1fr; }
+  h1 { max-width: 100%; }
+}
+
+/* ---------- quiz stage (real slide crops + red box) ---------- */
+.quiz-stage { position: relative; display: grid; justify-items: center; }
+#quiz-canvas {
+  width: 100%;
+  max-width: 520px;        /* a crop this big is plenty; bigger just wastes screen */
+  aspect-ratio: auto;      /* the height is set from the crop, in JS */
+  object-fit: unset;
+  display: block;
+}
+.chip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 17, 31, 0.8);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.chip:hover { border-color: rgba(121, 199, 255, 0.5); }
+.red-word { color: #ff6b62; font-weight: 600; }
+.summary { display: grid; gap: 14px; justify-items: start; }
+.summary h3 { margin: 0; }
+.summary p { margin: 0; }
+code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.88em;
+}
+
+/* ---------- quiz: guide on top, image left, answers right ---------- */
+.how-card { margin-bottom: 18px; }
+.how-card h3 { margin: 0 0 10px; }
+.how-steps { display: flex; flex-wrap: wrap; gap: 6px 32px; padding-left: 18px; }
+.how-steps li { flex: 1 1 240px; }
+.how-note { margin: 12px 0 0; font-size: 0.9rem; }
+
+.quiz-card { display: grid; gap: 14px; align-content: start; }
+.answer-card { display: grid; gap: 14px; align-content: start; }
+.answer-card h3 { margin: 0; }
+.answer-card .muted { margin: 0; }
+.answer-card .options { grid-template-columns: 1fr; }   /* one per row: the column is narrow now */
+.answer-card .hero-actions { margin-top: 4px; }
+
+@media (max-width: 960px) {
+  .how-steps { display: block; }
+  .quiz-layout { grid-template-columns: 1fr; }
+}
+
+/* ---------- mode switch ---------- */
+.mode-bar { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+.mode-switch { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+.mode-btn {
+  border: none; background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 9px 18px; cursor: pointer;
+}
+.mode-btn.active { background: rgba(121,199,255,0.18); color: var(--text); font-weight: 600; }
+.mode-bar p { margin: 0; flex: 1 1 300px; font-size: 0.92rem; }
+
+/* ---------- advanced mode ---------- */
+.adv-stage { position: relative; }
+#adv-canvas {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  cursor: crosshair;
+  touch-action: none;      /* so dragging draws a box instead of scrolling */
+  background: rgba(255,255,255,0.04);
+}
+.picker {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 17, 31, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+.pick {
+  display: flex; align-items: center; gap: 8px;
+  border: none; background: transparent; color: var(--text);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; text-align: left; white-space: nowrap;
+}
+.pick:hover { background: rgba(255,255,255,0.08); }
+.pick.cancel { color: var(--muted); border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.mark-list { display: grid; gap: 8px; }
+.mark-list p { margin: 0; }
+.mark {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+}
+.mark-name { flex: 1; }
+.mark-del {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 2px 6px;
+}
+.mark-del:hover { color: var(--danger); }
+
+.verdict {
+  display: inline-block; margin-left: 6px; padding: 2px 8px;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+}
+.verdict.good { background: rgba(141,255,191,0.18); color: #8dffbf; }
+.verdict.warn { background: rgba(240,208,122,0.18); color: #f0d07a; }
+.verdict.bad { background: rgba(255,143,143,0.18); color: #ff8f8f; }
+
+.score-list { margin: 10px 0 6px; padding-left: 18px; line-height: 1.9; }
+.small { font-size: 0.85rem; }
+
+/* The advanced slide needs room: parasites are a few pixels wide in a full field. */
+#mode-advanced { grid-template-columns: 1.9fr 1fr; }
+@media (max-width: 960px) { #mode-advanced { grid-template-columns: 1fr; } }
+
+/* ---------- advanced: answer key ---------- */
+.key-block {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.key-block h4 { margin: 0; font-size: 1rem; }
+.key-foot { margin: 0; }
+.key-row { display: flex; gap: 10px; align-items: flex-start; }
+.key-row .dot { margin-top: 7px; }
+.key-body { flex: 1; }
+.key-head { line-height: 1.5; }
+.key-body p { margin: 2px 0 0; line-height: 1.5; }
+
+/* ---------- advanced: the answer key ---------- */
+.key-block h3 { margin: 0 0 4px; }
+.key-block > p { margin: 0 0 12px; }
+.key-list { display: grid; gap: 10px; }
+.key-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+}
+.key-thumb { border-radius: 10px; border: 1px solid var(--line); flex: none; display: block; }
+.key-text { min-width: 0; }
+.key-text p { margin: 6px 0 0; line-height: 1.5; }
+
+/* Answer-key thumbnails: a crop of the actual cell beats a coloured dot,
+   especially for a cell the learner never saw. */
+.key-thumb {
+  width: 92px; height: 92px; flex: none; display: block;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(255,255,255,0.04);
+}
+.key-row { align-items: flex-start; }
+
+/* ===== Variant B: an explicit Scroll / Draw switch ===== */
+
+/* Default: the canvas declines the touch, so a finger scrolls the page.
+   The `armed` class is added only in Draw mode. */
+#adv-canvas { touch-action: auto; cursor: default; }
+#adv-canvas.armed {
+  touch-action: none;
+  cursor: crosshair;
+  border-color: rgba(121, 199, 255, 0.7);
+  box-shadow: 0 0 0 2px rgba(121, 199, 255, 0.25);
+}
+
+.adv-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tool-label { color: var(--muted); font-size: 0.9rem; }
+.tool-switch {
+  display: flex; gap: 4px; padding: 4px;
+  border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+}
+.tool-btn {
+  border: none; background: transparent; color: var(--muted);
+  border-radius: 999px; padding: 8px 16px; cursor: pointer;
+}
+/* Draw mode has to be obvious at a glance, or people forget which mode they are in. */
+.tool-btn.active { background: rgba(121,199,255,0.2); color: var(--text); font-weight: 600; }
+#tool-draw.active { background: rgba(255,107,98,0.22); }
+
+/* Once the slide is checked there is nothing to draw, so the switch is inert. */
+.adv-tools.locked { opacity: 0.5; }
+.tool-btn:disabled { cursor: default; }
+#adv-tip strong { color: var(--text); font-weight: 600; }
+
+/* .chip is positioned absolutely for the quiz stage overlay; in the toolbar it
+   must sit in the flow, or Undo and Fit pile up in the corner of the card. */
+.adv-tools .chip {
+  position: static;
+  /* The default chip is a translucent ghost against the dark card — fine when it
+     floats over a bright slide, invisible when it sits on the panel. Give it a
+     real surface and a real edge so it reads as a button. */
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--text);
+  font-weight: 600;
+  backdrop-filter: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.adv-tools .chip:hover {
+  background: rgba(121, 199, 255, 0.18);
+  border-color: rgba(121, 199, 255, 0.6);
+  transform: translateY(-1px);
+}
+.adv-tools .chip:active { transform: translateY(0); }
+/* Undo is destructive, so it leans warm rather than blue. */
+#adv-undo:hover {
+  background: rgba(255, 143, 143, 0.16);
+  border-color: rgba(255, 143, 143, 0.6);
+}
+/* The lone action after checking: full width, at the top of the card. */
+#adv-next { width: 100%; }
+/* When the actions row empties out it should not leave a gap. */
+#adv-actions:empty { display: none; }

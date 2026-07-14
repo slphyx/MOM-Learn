@@ -26,6 +26,8 @@
     </header>
 
     <main class="shell">
+      <div id="data-error" class="card result bad hidden"></div>
+
       <section id="home" class="view active">
         <div class="hero card">
           <div>
@@ -84,36 +86,118 @@
         </div>
         <div id="atlas-grid" class="atlas-grid"></div>
       </section>
+      
+      <div style="
+            margin:20px 0;
+            padding:16px 20px;
+            border:2px solid #dc2626;
+            border-radius:10px;
+            background:#2b0d0d;
+            color:#ffffff;
+            display:flex;
+            align-items:flex-start;
+            gap:12px;
+        ">
+            <div style="font-size:24px; color:#fbbf24;">⚠️</div>
+
+            <div>
+                <div style="font-size:24px; font-weight:700; margin-bottom:4px;">
+                    Example Image Only
+                </div>
+
+                <div style="font-size:16px; color:#ef7973;">
+                    This image is randomly generated as an example and does not represent real microscopy data.
+                    It must not be used as a clinical, diagnostic, or research reference.
+                </div>
+            </div>
+        </div>
 
       <section id="quiz" class="view">
-        <div class="quiz-layout">
+        <div class="mode-bar card">
+          <div class="mode-switch">
+            <button class="mode-btn active" data-mode="normal">Normal</button>
+            <button class="mode-btn" data-mode="advanced">Advanced</button>
+          </div>
+          <p id="mode-blurb" class="muted"></p>
+        </div>
+
+        <!-- NORMAL: a red box marks the cell, you name the class -->
+        <div id="mode-normal" class="quiz-layout">
           <article class="card quiz-card">
             <div class="quiz-topline">
               <span id="quiz-progress">Question 1 of 10</span>
               <span id="quiz-score">Score 0</span>
             </div>
-            <img id="quiz-image" class="quiz-image" alt="Quiz image" />
-            <h3 id="quiz-title"></h3>
-            <p id="quiz-hint" class="muted"></p>
-            <div id="quiz-options" class="options"></div>
-            <div id="quiz-result" class="result hidden"></div>
-            <div class="hero-actions">
-              <button class="primary" id="submit-answer">Submit</button>
-              <button class="secondary" id="next-question">Next</button>
+            <div class="quiz-stage">
+              <canvas id="quiz-canvas" class="quiz-image"></canvas>
+              <button class="chip" id="context-toggle" type="button">Show whole field</button>
             </div>
           </article>
 
-          <aside class="card panel">
-            <h3>How quiz mode works</h3>
-            <ol class="steps">
-              <li>Look closely at the parasite morphology.</li>
-              <li>Choose the best class.</li>
-              <li>Reveal the expert label and short rationale.</li>
-            </ol>
-            <p class="muted">
-              The current version uses in-browser data so it can run on GitHub Pages without a backend.
+          <article class="card answer-card">
+            <h3 id="quiz-title">Which class is the cell in the red box?</h3>
+            <p id="quiz-hint" class="muted"></p>
+            <div id="quiz-options" class="options"></div>
+            <div id="quiz-result" class="result hidden"></div>
+            <div class="hero-actions" id="quiz-actions">
+              <button class="primary" id="submit-answer">Submit</button>
+              <button class="secondary" id="next-question">Next</button>
+            </div>
+
+            <div id="quiz-summary" class="summary hidden">
+              <h3>Round complete</h3>
+              <p id="summary-line" class="muted"></p>
+              <button class="primary" id="restart-round">Start a new round</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- ADVANCED: you find the parasites yourself, box them, and label each one -->
+        <div id="mode-advanced" class="quiz-layout hidden">
+          <article class="card quiz-card">
+            <div class="quiz-topline">
+              <span id="adv-progress">Slide 1 of 5</span>
+              <span id="adv-score">Found 0</span>
+            </div>
+            <div class="adv-stage">
+              <canvas id="adv-canvas"></canvas>
+              <div id="adv-picker" class="picker hidden"></div>
+            </div>
+            <div class="adv-tools">
+              <span class="tool-label">Touch does:</span>
+              <div class="tool-switch">
+                <button class="tool-btn active" id="tool-scroll" type="button">Scroll</button>
+                <button class="tool-btn" id="tool-draw" type="button">Draw</button>
+              </div>
+              <button class="chip" id="adv-undo" type="button">Undo</button>
+              <button class="chip" id="adv-fit" type="button">Reset zoom</button>
+            </div>
+            <p class="muted small" id="adv-tip">
+              <strong>Scroll</strong> — your finger moves the page, as on any image.
+              <strong>Draw</strong> — your finger belongs to the slide: drag a box around a parasite
+              and name it, pinch to zoom.
             </p>
-          </aside>
+          </article>
+
+          <article class="card answer-card">
+            <!-- Next sits at the top: after checking, the answer key can be long,
+                 and burying the only remaining action under it means scrolling. -->
+            <button class="primary hidden" id="adv-next">Next slide</button>
+            <h3>Your marks</h3>
+            <div id="adv-list" class="mark-list"></div>
+            <div id="adv-result" class="result hidden"></div>
+            <div id="adv-key" class="key-block hidden"></div>
+            <div class="hero-actions" id="adv-actions">
+              <button class="primary" id="adv-submit">Check slide</button>
+              <button class="secondary" id="adv-clear">Clear marks</button>
+            </div>
+
+            <div id="adv-summary" class="summary hidden">
+              <h3>Round complete</h3>
+              <p id="adv-summary-line" class="muted"></p>
+              <button class="primary" id="adv-restart">Start a new round</button>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -143,10 +227,28 @@
       </section>
     </main>
 
+    <div id="adv-full" class="fullscreen hidden">
+      <div class="full-bar">
+        <div class="mode-switch tool-switch">
+          <button class="tool-btn active" id="full-draw" type="button">Draw</button>
+          <button class="tool-btn" id="full-move" type="button">Move</button>
+        </div>
+        <div class="full-zoom">
+          <button class="chip" id="full-zoom-in" type="button">+</button>
+          <button class="chip" id="full-zoom-out" type="button">&minus;</button>
+          <button class="chip" id="full-fit" type="button">Fit</button>
+        </div>
+        <button class="primary" id="full-done" type="button">Done</button>
+      </div>
+      <div class="full-slot" id="full-slot"></div>
+      <p class="full-hint muted small" id="full-hint"></p>
+    </div>
+
     <footer class="footer">
       <p>Educational use only. Not for clinical diagnosis.</p>
     </footer>
 
+    <script src="data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
